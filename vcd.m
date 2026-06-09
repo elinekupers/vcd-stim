@@ -1086,16 +1086,24 @@ for ii = 1:2:length(requested_info)
                     cond_nr = info_val{:};
                 end
             end
-           
-            out = vcd_conditionNumber2Name(cond_nr);
-            
+            if isnan(info_val)
+                % ignore
+                out = NaN;
+            else
+                out = vcd_conditionNumber2Name(cond_nr);
+            end
         case 'conditionnametonumber'
             if ischar(info_val)
                 info_val = {info_val};
             end 
-            
-            out = vcd_conditionName2Number(info_val);
-            
+            omit_me = cell2mat(cellfun(@(x) isequalwithequalnans(x,NaN), info_val, 'UniformOutput', false));
+            if sum(omit_me)>0
+                out = vcd_conditionName2Number(info_val(~omit_me));
+                % ignore
+                out(omit_me) = NaN;
+            else
+                out = vcd_conditionName2Number(info_val);
+            end
     end % end of switch/case statement
     
     % Check outputs
