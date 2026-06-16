@@ -97,12 +97,15 @@ end
 if fullscreen
     % start with square with 1.5 * width screen resolution (zebra pattern can only be square), then we shave off top/bottom.
     zebra_im0  = NaN(params.disp.w_pix,params.disp.w_pix);         % square 1920x1920
-    zebra_im   = NaN(params.disp.h_pix,params.disp.w_pix, 3, num); % dims height 1080 pixels x width 1920 pixels x 3 (RBG), num requested images
+    zebra_im   = NaN(params.disp.h_pix,params.disp.w_pix, num); % dims height 1080 pixels x width 1920 pixels x 3 (RBG), num requested images
 else
     % start with square with 1.5 * width screen resolution (zebra pattern can only be square), then we shave off top/bottom.
     zebra_im0  = NaN(params.disp.h_pix,params.disp.h_pix);         % square 1080x1080
-    zebra_im   = NaN(params.disp.h_pix,params.disp.h_pix, 3, num); % dims height pixels x height pixels x 3 (RBG), num requested images
+    zebra_im   = NaN(params.disp.h_pix,params.disp.h_pix, num); % dims height pixels x height pixels x 3 (RBG), num requested images
 end
+
+% Cast double to uint8
+zebra_im = cast(zebra_im, 'uint8');
 
 for pp = 1:num
     
@@ -268,16 +271,16 @@ for pp = 1:num
     tmp_zebra_crop = tmp_zebra2.*mask1;
     
     % Convert to [1 255] range
-    tmp_zebra_crop = 128 + tmp_zebra_crop*254;
+    zebra3D_im = 128 + tmp_zebra_crop*254;
     
-    % Duplicate for third channel
-    zebra3D_im = repmat(tmp_zebra_crop, [1 1 3]);
+    % Duplicate for third channel (no need to, everything's grayscale)
+    % zebra3D_im = repmat(tmp_zebra_crop, [1 1 3]);
     
     % Convert from double to uint8
     zebra3D_im = uint8(zebra3D_im);
     
     % Put in final array
-    zebra_im(:,:,:,pp) = zebra3D_im;
+    zebra_im(:,:,pp) = zebra3D_im;
     
     % save image if requested
     if store_imgs
