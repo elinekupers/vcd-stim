@@ -143,7 +143,8 @@ end
 % (expanding & contracting dots + Fixation task?). 
 % Presentation rate: 60 Hz for BOLDscreen native resolution 120 Hz
 verbose = true;
-[hmt_im, dotlocs, rng_seed] = vcd_hMT_loc(params, 'verbose',verbose, 'store_images',store_images, 'nr_iterations', 144);
+store_images = true;
+[hmt_im, dotlocs, rng_seed] = vcd_hMT_loc(params, 'verbose',verbose, 'store_images',store_images, 'nr_iterations', 18);
 
 
 return
