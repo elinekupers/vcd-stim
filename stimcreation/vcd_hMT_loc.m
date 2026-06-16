@@ -7,9 +7,9 @@ function [mot_fields, dotlocs, rng_seed] = vcd_hMT_loc(params, varargin)
 %
 % DOT MOTION STIMULUS PARAMETERS:
 % * Moving dots traveled toward fixation (contracting), away from fixation (expanding) or no motion.
-% * single dot speed                   : (8°/sec)
+% * single dot speed                   : (16°/sec)
 % * expanding-contracting motion cycle : 1 Hz
-% * Aperture size                      : 12° diameter circular aperture = close to height of BOLDscreen (12.2 deg) at CMRR
+% * Aperture size                      : 12.2° square aperture = height of BOLDscreen (12.2°) at CMRR
 % * Movie duration                     : 4 s (240 frames; assuming 60 Hz rate);
 % * Dot color                          : 50/50 white/black dots on a mean luminance square gray background
 % * Dot diameter                       : 0.068°
@@ -62,19 +62,19 @@ if ~isfield(params,'verbose') || isempty(params.verbose)
 end
 
 % SPATIAL PARAMETERS
-ap_diam_deg   = floor(params.disp.h_deg); % 12 deg visual angle
+ap_diam_deg   = params.disp.h_deg; % 12.2° visual angle
 ap_diam_pix   = round((ap_diam_deg*params.disp.ppd)/2)*2;
-dot_diam_pix  = 2*params.stim.rdk.dots_size_pix; % 6 pixels (0.068 deg) // x2 diameter of RDK stim (0.25 deg was used for Huk et al. 2002 J Neurosci)
-rect_box_sz   = params.disp.h_pix; % height of the display (1080 pixels for BOLDscreen)
+dot_diam_pix  = 2*params.stim.rdk.dots_size_pix; % 6 pixels (0.068°) // x2 diameter of RDK stim (NOTE: 0.25° was used for Huk et al. 2002 J Neurosci)
+rect_box_sz   = params.disp.h_pix; % height of the display in pixels (1080 pixels for BOLDscreen)
 
 % Define an circular aperture in screen
 stim_center = pixoffset; % [x y] in pixels. center point will be center of screen by default
 
-% Define smaller dot aperture in pixels. (=actual stimulus)
-% NOTE ap_radius is the 6-degree radius (in pixels) for the particular display,
+% Define smaller dot aperture in pixels. (= actual stimulus aperture)
+% NOTE ap_diam is the 12.2-degree size (in pixels) for a particular display,
 % minus the size of a pixel radius from horizontal and vertical sides.
-% * BOLDscreen:   2116/2 = 1058 --> 1058 - 6 pixels from each side = total diameter of 1046 pixels
-stim_radius = [ap_diam_pix ap_diam_pix]./2 - dot_diam_pix;     % [w h] in pixels
+% * For BOLDscreen: stim_radius =   1080/2 - 6*2 = 1030 pixels
+stim_radius_pix = [ap_diam_pix ap_diam_pix]./2 - dot_diam_pix;     % [w h] in pixels
 
 % Define larger dot aperture in pixels. (=support stimulus)
 % We then define a larger circular aperture where we draw individual dots
@@ -93,16 +93,17 @@ stim_radius = [ap_diam_pix ap_diam_pix]./2 - dot_diam_pix;     % [w h] in pixels
 support_radius_pix = [ap_diam_pix ap_diam_pix]./2;        % [w h] in pixels
 
 % how many dots do we need to preserve the overall density.
-support_area_deg2 = (pi*((rect_box_sz/params.disp.ppd).^2));            % 447.04 deg^2 for BOLD screen
-dot_area_deg2     = (pi*(((0.5*dot_diam_pix)/params.disp.ppd).^2));     % 0.0036 deg^2 for BOLD screen
+support_area_deg2 = (rect_box_sz/params.disp.ppd).^2;            % ~150 deg^2 for BOLD screen
+dot_area_deg2     = (pi*(((0.5*dot_diam_pix)/params.disp.ppd).^2));     % 0.0036 deg^2 for BOLD screen 
 
 % We calculate the density of dots within the stimulus aperture.
 % We ensure a round number such that we have an equal nr of white and blank
 % dots. To get dot density, aim for same as 2% in Toottel et al. 1995
 % (https://doi.org/10.1523/JNEUROSCI.15-04-03215.1995). It reads like Huk
 % et al. 2002 JNeuro also used this density percentage.
-ndot_density  = 0.0025; % percentages of total area within circular aperture (dots/deg^2) // for reference: RDK stim density = 15.9 dots / deg^2;
-ndots_support = round(((ndot_density * support_area_deg2)/dot_area_deg2) /2)*2; % XX dots for BOLDscreen
+ndot_density  = 15.9; % percentages of total area within aperture (dots/deg^2) // for reference: RDK stim density = 15.9 dots / deg^2  ~= 200 dots;
+ndots_support = ((pi*((params.stim.rdk.dots_size_deg/2)^2)* ndot_density) * support_area_deg2)/dot_area_deg2; % 596 dots for BOLDscreen
+ndots_support = round( ndots_support /2)*2; % 596 dots for BOLDscreen
 
 % Define number of frames within a single RDK video
 dur_sec      = 4;
@@ -118,20 +119,20 @@ dot_interval    = 1;                                            % update dots ev
 dot_lifetime    = 0.1 * params.stim.presentationrate_hz;        % in frames (set to 6 frames or 0.1 seconds)
 
 % Create anon motion direction sine wave function
-mot_dir_sine = @(ph,dur_sec,num_frames) sin(ph*pi + linspace(-1*pi*dur_sec, pi*dur_sec,num_frames));
-mot_dir_ph   = [0, 0.5, 1, 1.5]; % fractions of pi to implement shift phase of motion direction sine wave
+mot_dir_sine = @(ph,dur_sec,num_frames) sin(ph*pi + linspace(-1*pi*dur_sec, pi*dur_sec,num_frames)); % anon motion sine wave function (ph=phase,dur_sec=full movie duration in seconds,num_frames = full duration in number of frames )
+mot_dir_ph   = 0.5; % in fractions of pi, to implement shift phase of motion direction sine wave (start at phase of 0.5 = start at inward motion). 
 dot_dir_name = {'inoutward','stationary'};
 
 %% Preallocate space
 % A cell array for each unique rdk video:
 % 3 directions (in vs out vs stationary)
-mot_fields     = cell(length(dot_dir_name), length(mot_dir_ph), nr_iterations);
+mot_fields     = cell(length(dot_dir_name), nr_iterations);
 dotlocs        = mot_fields;
 
 %% RNG seed parameters
 rseed    = [1000 2010];
 num_col  = size(params.stim.rdk.dots_color,1);
-rng_seed = NaN(length(dot_dir_name), length(mot_dir_ph), nr_iterations);
+rng_seed = NaN(length(dot_dir_name), nr_iterations);
 
 % store fixed localizer parameters
 loc_params = struct();
@@ -141,7 +142,7 @@ loc_params.spatial.ap_diam_pix = ap_diam_pix;
 loc_params.spatial.dot_diam_pix = dot_diam_pix;
 loc_params.spatial.rect_box_sz = rect_box_sz;
 loc_params.spatial.stim_center = stim_center;
-loc_params.spatial.stim_radius = stim_radius;
+loc_params.spatial.stim_radius = stim_radius_pix;
 loc_params.spatial.support_radius_pix = support_radius_pix;
 loc_params.spatial.support_area_deg2 = support_area_deg2;
 loc_params.spatial.dot_area_deg2 = dot_area_deg2;
@@ -176,7 +177,6 @@ for iter = 1:nr_iterations
     
     for bb = 1:length(dot_dir_name)
 
-        for pp = 1:length(mot_dir_ph)
             % Tell user what motion direction this is
             if verbose
                 fprintf('\n[%s]: Motion direction: %s', mfilename, dot_dir_name{bb});
@@ -184,13 +184,12 @@ for iter = 1:nr_iterations
 
             % Get motion direction in degrees
             if strcmp(dot_dir_name{bb}, 'stationary')
-                curr_motdir = zeros(1,length(num_frames));
+                curr_motdir = 0;
             elseif strcmp(dot_dir_name{bb}, 'inoutward')
-                % Given that the motion direction is 1 Hz sinusoidal, and we have 3.5 seconds stim durations.
-                % We shift the phase by 1/4 pi for every iteration, to avoid sampling more
-                % inward than outward motion directions.
-                mot_ph      = mot_dir_ph(pp); % motion direction since phase [0, 0.5, 1, 1.5]
-                curr_motdir = mot_dir_sine(mot_ph, dur_sec, num_frames); % create sinusoidal RDK inward/outward motion, where -1 = inward, +1 = outward, 0 = stationary
+                % Motion direction is 1 Hz sinusoidal, 4 seconds stim durations.
+                % We shift the phase by 1/2 pi for every iteration to start
+                % at inward motion direction.
+                curr_motdir = mot_dir_sine(mot_dir_ph, dur_sec, loc_params.temporal.num_frames); % create sinusoidal RDK inward/outward motion, where -1 = inward, +1 = outward, 0 = stationary
             else
                 error('wtf')
             end
@@ -200,7 +199,7 @@ for iter = 1:nr_iterations
             RandStream.setGlobalStream(RandStream('mt19937ar','seed',prod(rseed)));
             clock_seed = sum(100*clock);
             RandStream.setGlobalStream(RandStream('mt19937ar','seed',clock_seed));
-            rng_seed(bb, pp, iter) = clock_seed;
+            rng_seed(bb, iter) = clock_seed;
             
             %% CREATE DOT MOVIE FRAMES
             
@@ -208,7 +207,7 @@ for iter = 1:nr_iterations
             % as well as their kill time and position in this rdk movie
             all_dots            = NaN(ndots_support,2);
             all_dots_kill_time  = NaN(ndots_support,1);
-            stored_dot_pos  = NaN(ndots_support,2,num_frames); % only the ones that are in the stimulus aperture
+            stored_dot_pos      = NaN(ndots_support,2,num_frames); % only the ones that are in the stimulus aperture
             
             % Select color (50:50 black:white)
             colori = ([0 randperm(ndots_support-1)]) < ceil(ndots_support/num_col);
@@ -224,7 +223,7 @@ for iter = 1:nr_iterations
                     % initialize dot spatial positions by assigning random
                     % [r,theta] for [eccen,angle] coordinates for the entire
                     % support frame (later we will trim this)
-                    r          = sqrt(rand)*support_radius_pix(1); % eccentricity in pix relative to aperture center [0,0]
+                    r          = sqrt(rand)* 1.5*support_radius_pix(1); % eccentricity in pix relative to aperture center [0,0]
                     theta      = (2*pi)*rand(); % angle in radians
                     
                     all_dots(ii,1) = (r.*cos(theta)); % cartesian coords (in pix)
@@ -240,7 +239,7 @@ for iter = 1:nr_iterations
                     
                     % If dots do not overlap and are not in the center, then we
                     % continue
-                    if (min(dotdist(:)) >= 0) && (r0 > 0)
+                    if (min(dotdist(:)) >= 0) && (r0 > dot_diam_pix)
                         enoughSpace = 1;
                     end
                 end
@@ -250,6 +249,7 @@ for iter = 1:nr_iterations
                     num_frames = 1;
                     all_dots_kill_time(ii) = num_frames+1;
                 else
+                    num_frames = loc_params.temporal.num_frames;
                     all_dots_kill_time(ii) = 1 + rand().*dot_lifetime;
                 end
             end
@@ -279,7 +279,7 @@ for iter = 1:nr_iterations
                     % If dot moves outside the aperture, we don't care? (or deal
                     % with it later?)
                     if (new_r <= 0)
-                        new_r = sqrt(rand)*support_radius_pix(1);
+                        new_r = sqrt(rand)*1.5*support_radius_pix(1);
                     end
                     
                     % convert dot locs back to cartesian
@@ -296,7 +296,7 @@ for iter = 1:nr_iterations
                             % Update dot spatial positions by assigning new
                             % random [angle,eccen] coordinate
                             % (anywhere in the large circle). keep the same color
-                            r     = sqrt(rand)*support_radius_pix(1);
+                            r     = sqrt(rand)*1.5*support_radius_pix(1);
                             theta = (2*pi)*rand();
                             
                             % cartesian coords (in deg vis angle)
@@ -320,13 +320,13 @@ for iter = 1:nr_iterations
                 
                 
                 % check which dots are inside the stimulus circle
-                inside = isInsideAperture(all_dots, stim_center, stim_radius);
+                %inside = isInsideAperture(all_dots, stim_center, stim_radius_pix);
+                inside = isInsideSquareAperture(all_dots, stim_center, stim_radius_pix(1));
                 
                 % Now grab stim dots (if dots aren't inside stim
                 % circle, then don't bother drawing)
                 stim_dots = all_dots(inside,:);
                 stim_col  = col(inside,:);
-                
                 
                 % Create frame with gray background
                 figure(fH);
@@ -387,30 +387,30 @@ for iter = 1:nr_iterations
             end % frame loop
             
             % Store rdk video and dot positions in cell array
-            mot_fields{bb,pp,iter} = frames;
-            dotlocs{bb,pp,iter}    = stored_dot_pos;
+            mot_fields{bb,iter} = frames;
+            dotlocs{bb,iter}    = stored_dot_pos;
             
             if store_images
                 % save intermediate stage in case matlab crashes
                 rdk_rng_seed = clock_seed;
-                save(fullfile(saveStimDir, sprintf('%03d_vcd_hMT_%s_ph%s.mat', iter, dot_dir_name{bb}, strrep(num2str(mot_ph),'.','pt'))),'frames','rdk_rng_seed','stored_dot_pos','-v7.3');
+                save(fullfile(saveStimDir, sprintf('%03d_vcd_hMT_%s.mat', iter, dot_dir_name{bb})),'frames','rdk_rng_seed','stored_dot_pos','-v7.3');
                 
-                %             % Create RDK movie (mp4, with compression)
-                %             if strcmp(dot_dir_name{bb},'stationary')
-                %                 frames_to_plot = repmat(frames,[1 1 1 dur_frames]);
-                %                 fname_vid = sprintf('%03d_vcd_hMT_%s_phNaN',iter, dot_dir_name{bb});
-                %             else
-                %                 frames_to_plot = frames;
-                %                 fname_vid = sprintf('%03d_vcd_hMT_%s_ph%s',iter, dot_dir_name{bb}, strrep(num2str(0.5),'.','pt'));
-                %             end
-                %                 vcd_createStimVideo(frames_to_plot, 1/params.stim.presentationrate_hz, ...
-                %                     saveFigsDir,fname_vid, []);
-                %             close(101)
-                %             clear frames_to_plot
+                % Create RDK movie (mp4, with compression)
+                if iter==1
+                    if strcmp(dot_dir_name{bb},'stationary')
+                        frames_to_plot = repmat(frames,[1 1 1 dur_frames]);
+                        fname_vid = sprintf('%03d_vcd_hMT_%s',iter, dot_dir_name{bb});
+                    else
+                        frames_to_plot = frames;
+                        fname_vid = sprintf('%03d_vcd_hMT_%s',iter, dot_dir_name{bb});
+                    end
+                    vcd_createStimVideo(frames_to_plot, 1/params.stim.presentationrate_hz, ...
+                        saveFigsDir,fname_vid, []);
+                    close(101)
+                    clear frames_to_plot
+                end
             end
-            
             clear frames
-        end % phase of sinusoidal motion direction
     end % static vs motion 
 end % motion direction
 
