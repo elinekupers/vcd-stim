@@ -32,7 +32,8 @@ end
 switch block_name
     
     case {'fix-gabor','fix-rdk','fix-dot','fix-obj','fix-ns'} 
-        % skip (defined by createFixationSequence function)
+        % Fixation luminance change detection task 
+        % skip response (this defined by createFixationSequence function)
         button_response = NaN;
         
     case {'cd-gabor','cd-rdk','cd-dot','cd-obj'}
