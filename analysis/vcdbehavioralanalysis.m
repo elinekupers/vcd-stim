@@ -56,7 +56,9 @@ function results = vcdbehavioralanalysis(filename,wantverbose,blockswap);
 %   block_nr - only positive integer cases
 %   crossing_nr - only positive integer cases (and not eyetracking 999)
 %   trial_nr - for tasks other than FIX, this is just the usual trial_nr.
-%              for the FIX task, this is set to NaN for each dot change event.
+%              for the FIX task, this is set to NaN for each dot change event, except
+%              for the very special cases where stim1 onset is within the dot change,
+%              in which case this is set to the usual trial_nr (i.e. 1-8).
 %   is_catch - as usual. for the special FIX dot change events, this is set to 0.
 %   stim_cued - name of stimulus class being cued (e.g. 'rdk'). for the FIX task and
 %               for catch trials, this is set to NaN. stim_cued is useful for the special
@@ -386,13 +388,14 @@ else
     warning('*** The trigger difference (mdf) is not expected!! perhaps this is a behavioral session with incidental triggers??? ***');
   end
 
-  % find diffs that are more than 10% larger or 10% smaller than the mdf.
+  % find diffs that are more than FRAC larger or FRAC smaller than the mdf.
   % express these as a multiple of the mdf.
   temp = diff(triggertimes);
-  mdferrs = temp(temp > mdf*1.1 | temp < mdf*.9) / mdf;
+  errfrac = 0.03125;  % .05 s out of 1.6 s
+  mdferrs = temp(temp > mdf*(1+errfrac) | temp < mdf*(1-errfrac)) / mdf;  
   
   % how many mdf errors are crazy? (i.e. more than .1 away from being a perfect multiple)
-  numcrazymdferrs = sum(abs(mdferrs-round(mdferrs)) > .1);
+  numcrazymdferrs = sum(abs(mdferrs-round(mdferrs)) > errfrac);
   if numcrazymdferrs > 0
     warning('*** We encountered a crazy mdf error; all bets are off!!!***');
   end
@@ -734,6 +737,7 @@ while 1
         else
           assert(length(temp1)==1);
           results.trialinfo.stim1onset_start(rii) = a1.run_table.event_start(iitemp(temp1));
+          results.trialinfo.trial_nr(rii) = temp1;  % This should be an integer between 1-8
         end
       else
         results.trialinfo.stim1onset_start(rii)   = NaN;
