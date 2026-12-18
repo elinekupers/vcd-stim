@@ -253,13 +253,13 @@ if strcmp(params.env_type,'BEHAVIOR')
     end
     
 elseif strcmp(params.env_type,'MRI')
-    assert(params.ses_nr>=1 && params.ses_nr<=46);
+    assert(params.ses_nr>=1 && params.ses_nr<=29);
     if params.is_wide == 1
         assert(isequal(params.ses_nr,1))
         assert(ismember(params.ses_type, [1,2]));
     elseif params.is_wide == 0
-		assert(ismember(params.ses_nr, [1:46]))
-		if params.ses_nr==46 % only last deep session has A/B versions
+		assert(ismember(params.ses_nr, [1:29]))
+		if params.ses_nr==29 % only last deep session has A/B versions
 			assert(ismember(params.ses_type, [1,2]))
 		else
 			if ~isequal(params.ses_type,1), error('[%s]: Session type for Session number %d can only be A(=1)',mfilename, params.ses_nr); end

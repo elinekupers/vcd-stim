@@ -6,26 +6,46 @@ function outputs = vcd(varargin)
 %   outputs = vcd('varname1',var1,'varname2',var2, ...'varnameN',varN);
 %
 % Input argument names options, corresponding input type, and an example input type:
-%  *  'stimulusclassnames',        [stimclass_number] or []                 -- example input: [1] -> output: 'gabor'
-%  *  'stimulusclassnumbers',      {'stimclass_name'} or {}                 -- example input: {'gabor'} -> output: [1]
-%  *  'taskclassnames',            [taskclass_number] or []                 -- example input: [4] -> output: 'pc'
-%  *  'taskclassnumbers',          {'taskclass_name'} or {}                 -- example input: {'pc'} -> output: [4]
-%  *  'crossingnames',             [crossing_number] or []                  -- example input: [32] -> output: 'gabor'
-%  *  'crossingnumbers',           {'crossing_name'} or {}                  -- example input: {'how'} -> output: 'gabor'
-%  *  'allstimulusnumbers',        {'stimclass_name'} or {}                 -- example input: {'rdk'} -> output: 'gabor'
-%  *  'stimulusnumberstonames',    [stim_number]                            -- example input: [56] -> output: 'gabor'
-%  *  'stimulusnamestonumbers',    {stim_name}                              -- example input: {'DOT-0056-L'} -> output: 'gabor'
-%  *  'allcore',                   [stim_number], {stim_name}, [], or {}    -- example input: [4] or {'obj'} -> output: 'gabor'
-%  *  'specialcore',               [stim_number], {stim_name}, [], or {}    -- example input: [3] or {'dot'} -> output: 'gabor'
-%  *  'stimtostimclassname',       [stim_number]                            -- example input: [1400] -> output: 'gabor'
-%  *  'stimtostimclassnumber',     [stim_number]                            -- example input: [800] -> output: 'gabor'
-%  *  'stimtotaskclassname',       [stim_number]                            -- example input: [21] -> output: 'gabor'
-%  *  'stimtotaskclassnumber',     [stim_number]                            -- example input: [480] -> output: 'gabor'
-%  *  'fullinfo',                  [stim_number]                            -- example input: [3] -> output: 'gabor'
-%  *  'conditionnumbertoname',     [stim_number]                            -- example input: [340] -> output: 'gabor'
-%  *  'conditionnametonumber',     {'condition_name'}                       -- example input: {'OBJ-0065-L-UNCUED-WHAT'} -> output: 'gabor'
-%  *  'allwmteststimulusnumbers',  [stimclass_number], {'stimclass_name'}, [], or {} -- example: [1] or {'gabor'} -> output: 'gabor'
-%  *  'allltmteststimulusnumbers', [stimclass_number], {'stimclass_name'}, [], or {} -- example: [5] or {'ns'} -> output: 'gabor'
+%  *  'stimulusclassnames',        [stimclass_number] integer between 1-5, or [] for all
+%                                  Example input: [1] -> output: {'gabor'}
+%  *  'stimulusclassnumbers',      {'stimclass_name'} char 'gabor','rdk','dot',obj','ns', or {} for all
+%                                  Example input: {'gabor'} -> output: [1]
+%  *  'taskclassnames',            [taskclass_number] integer between 1-10, or [] for all
+%                                  Example input: [4] -> output: {'pc'}
+%  *  'taskclassnumbers',          {'taskclass_name'} 'fix','cd','scc',wm','ltm','img','what','where','how, or {} for all
+%                                  Example input: {'pc'}   -> output: [4]
+%  *  'crossingnames',             [crossing_number] integer between 1-32, or [] for all
+%                                  Example input: [32] -> output: {'how-ns'}
+%  *  'crossingnumbers',           {'crossing_name'} char <taskclass>-<stimclass> or {} for all
+%                                  Example input: {'ltm-all'} -> output: [6]
+%  *  'allstimulusnumbers',        {'stimclass_name'} or [stimclass_number] or {} for all
+%                                  Example input: {'rdk'} -> output: [25:48, 143:174]
+%  *  'stimulusnumberstonames',    [stim_number] integer between 1-422 & 1423-1710
+%                                  Example input: [56] -> output: 'DOT-056-L'
+%  *  'stimulusnamestonumbers',    {'<STIMCLASSNAME>-<stim#>-<LOC>'} <STIMCLASSNAME> = 'GBR','RDK','DOT','OBJ','NS'; <stim#> = 4 integer number; <LOC> = L,R,C,X
+%                                  Example input: {'DOT-0056-L'} -> output: [56]
+%  *  'allcore',                   {'stimclass_name'}, or {} for all
+%                                  Example input: {'obj'} -> output: [65-80]
+%  *  'specialcore',               {'stimclass_name'}, or {} for all
+%                                  Example input: {'obj'} -> output: [65,67,69,71,72,74,76]
+%  *  'stimtostimclassname',       [stim_number] integer between 1-422 & 1423-1710
+%                                  Example input: [1709] -> output: 'obj'
+%  *  'stimtostimclassnumber',     [stim_number] integer between 1-422 & 1423-1710
+%                                  Example input: [422] -> output: [5]
+%  *  'stimtotaskclassname',       [stim_number] integer between 1-422 & 1423-1710
+%                                  Example input: [1,1500,111] -> output: {{'fix','cd','scc','pc','wm','ltm','img'}, 'pc+', 'wm'}
+%  *  'stimtotaskclassnumber',     [stim_number] integer between 1-422 & 1423-1710
+%                                  Example input: [1,1500,111] -> output: {[1:7], 4, 5}
+%  *  'fullinfo',                  [stim_number] integer between 1-422 & 1423-1710
+%                                  Example input: [3] -> output: 'gabor'
+%  *  'conditionnumbertoname',     [stim_number] integer between 1-422 & 1423-1710
+%                                  Example input: [341] -> output: 'RDK-0028-R-CUED-PC'
+%  *  'conditionnametonumber',     {'condition_name'} cell with char <stimclass>-<stimnumber>-<STIMLOC>-<CUE>-<taskclass>
+%                                  Example input: {'OBJ-0065-L-UNCUED-WHAT'} -> output: 'gabor'
+%  *  'allwmteststimulusnumbers',  [stimclass_number], {'stimclass_name'}, [stimnumber], or {} for all
+%                                  Example input: {'gabor'} -> output: 'gabor'
+%  *  'allltmteststimulusnumbers', [stimclass_number], {'stimclass_name'}, [stimnumber], or {} for all
+%                                  Example input: [24] -> output: [24 61]
 %
 %
 % Note that 'fullinfo', 'stimulusnumberstonames', and
@@ -275,17 +295,22 @@ function outputs = vcd(varargin)
 % 'allwmtestimages'       : Provide all (non-core) stimulus number(s) of
 %                           test images used in WM-[stimclass] crossings.
 %                           Input names should be lower case and any of the
-%                           stimulus class names:'gabor','rdk','dot','obj',
-%                           'ns'. Output is a vector of integers,
-%                           preserving the order specified by the user's
-%                           input(s).
-% 'allimgtestimages'      : Provide all (non-core) stimulus number(s) of 
-%                           test images used in LTM-[stimclass] crossings.
+%                           stimulus class names: 'gabor','rdk','dot','obj',
+%                           'ns', or stimulus number. Cannot be stimulus 
+%                           class number, as 1-5 overlaps with stimulus 
+%                           numbers. Output is a vector of integers (or 
+%                           multiple cells, each with a vector), preserving 
+%                           the order specified by the user's input(s).
+% 'allltmtestimages'      : Provide all stimulus number(s) pairs used in
+%                           LTM-[stimclass] crossings.
 %                           Input names should be lower case and any of the
 %                           stimulus class names:'gabor','rdk','dot','obj',
-%                           'ns'. Output is a vector of integers,
-%                           preserving the order specified by the user's
-%                           input(s).
+%                           'ns', a stimulus class number (integer between 
+%                           1 and 5), or a special core stimulus number 
+%                           (integer or matrix). Output is a nx2 matrix of 
+%                           integers preserving the order specified by the
+%                           user's input(s). Left column corresponds with
+%                           input stimulus numbers.
 % 'fullinfo'              : Provide all info (data dump) for a given 
 %                           stimulus number. Input should be an integral
 %                           number between 1-1550.
@@ -307,11 +332,10 @@ function outputs = vcd(varargin)
 % vcd('allcore',{'gabor' 'rdk'})                  
 % vcd('specialcore','rdk')
 % vcd('allwmteststimulusnumbers',{'rdk' 'ns'})
-% vcd('allimgteststimulusnumbers','rdk')
 % vcd('allltmteststimulusnumbers','ns')
 % vcd('allstimulusnumbers','rdk')
 % vcd('allstimulusnumbers',{'gabor' 'rdk' 'dot' 'obj' 'ns'})
-% vcd('fullinfo',35) 
+% vcd('fullinfo',[35,111]) 
 % vcd('stimulusclassname',[3 2 2 2 1],'taskclassnames',[1 5 3 2 2 2 1]) 
 % vcd('stimulusnumberstonames',[10])
 % vcd('conditionnumbertoname',[3, 400])
@@ -362,9 +386,9 @@ p0.addParameter('conditionnumbertoname' , [], @(x) isconditionnr(x));
 p0.addParameter('conditionnametonumber' , [], @(x) f_conditionname(x));
 
 % Test image specific (only for WM, LTM, IMG task crossings)
-p0.addParameter('allwmteststimulusnumbers' , [], @(x) choose_isempty(x) || f_stimclassname(x));   
-p0.addParameter('allltmteststimulusnumbers', [], @(x) choose_isempty(x) || f_stimclassname(x));  
-p0.addParameter('allimgteststimulusnumbers', [], @(x) choose_isempty(x) || f_stimclassname(x));  
+p0.addParameter('allwmteststimulusnumbers' , [], @(x) choose_isempty(x) || isstimnr(x) || f_stimclassname(x));
+p0.addParameter('allltmteststimulusnumbers', [], @(x) choose_isempty(x) || isstimnr(x) || (isstimclassnr(x) || f_stimclassname(x)));
+p0.addParameter('allimgteststimulusnumbers', [], @(x) choose_isempty(x) || isstimnr(x) || (isstimclassnr(x) || f_stimclassname(x)));
 
 % Parse inputs
 p0.parse(varargin{:});
@@ -435,9 +459,7 @@ end
 % *** Number of stimuli and their stimulus numbers: 
 % 	 1710 total (001-1710) 
 % 	 110 core (001-110) 
-% 	 312 WM test (111-422) 
-% 	 940 IMG test (423-1362) 
-% 	 60 LTM novel lures (1363-1422) 
+% 	 312 WM test (111-422)
 % 	 288 OBJ catch images (1423-1710) 
 % 	 47 special core
 all_core_im_stimclassnumbers       = ...
@@ -448,14 +470,12 @@ all_wm_test_im_stimclassnumbers    = ...
     cat(2, ones(1, numel(stim.gabor.unique_im_nrs_wm_test)), 2*ones(1, numel(stim.rdk.unique_im_nrs_wm_test)), ...
     3*ones(1, numel(stim.dot.unique_im_nrs_wm_test)), 4*ones(1, numel(stim.obj.unique_im_nrs_wm_test)), ...
     5*ones(1, numel(stim.ns.unique_im_nrs_wm_test)));
-all_ltm_lure_im_stimclassnumbers    = 5*ones(1, numel(stim.ns.unique_im_nrs_novel_ltm_lures));
 all_objectcatch_im_stimclassnumbers = 4*ones(1, numel(stim.obj.unique_im_nrs_objcatch));
 all_im_stimclassnumbers            = cat(2,all_core_im_stimclassnumbers,all_wm_test_im_stimclassnumbers,all_objectcatch_im_stimclassnumbers);
 
 % Stimulus class names
 all_core_im_stimclassnames         = exp.stimclassnames(all_core_im_stimclassnumbers);
 all_wm_test_im_stimclassnames      = exp.stimclassnames(all_wm_test_im_stimclassnumbers);
-all_ltm_lure_im_stimclassnames     = exp.stimclassnames(all_ltm_lure_im_stimclassnumbers);
 all_objectcatch_im_stimclassnames  = exp.stimclassnames(all_objectcatch_im_stimclassnumbers);
 all_im_stimclassnames              = exp.stimclassnames(all_im_stimclassnumbers);
  
@@ -609,7 +629,7 @@ for ii = 1:2:length(requested_info)
                 out = [];
                 for sc = 1:length(stimclassname)
                     if strcmp(stimclassname{sc},'ns')
-                        out = cat(2, out, stim.ns.unique_im_nrs_core, stim.ns.unique_im_nrs_wm_test, stim.ns.unique_im_nrs_ltm_lures);
+                        out = cat(2, out, stim.ns.unique_im_nrs_core, stim.ns.unique_im_nrs_wm_test);
                     else
                         out = cat(2, out, stim.(stimclassname{sc}).unique_im_nrs_core, stim.(stimclassname{sc}).unique_im_nrs_wm_test);
                     end
@@ -618,6 +638,7 @@ for ii = 1:2:length(requested_info)
             
         case 'stimulusnumberstonames'
             % provide stimulus name(s) associated with given stimulus number(s).
+            is_catch = false;
             
             % use cell vector if we deal with multiple stimulus numbers
             if length(info_val) > 1
@@ -674,22 +695,36 @@ for ii = 1:2:length(requested_info)
                             stimlocation = 'L';
                         end
                     end
+                    
+                elseif stim_nr(nn) == 0 % General catch trial
+                    is_catch      = true;
+                    stimnumber    = 0;
+                    stimlocation  = 'X';
                 end
-                stimclassname = upper(vcd_info.condition_master.stim_class_name{idx,im_loc});
-                if strcmp(stimclassname,'GABOR')
-                    stimclassname = regexprep('GABOR','[AO]','');
-                end
-                stimnumber = num2str(stimnumber);
                 
-                if ischar(stimnumber)
-                    stimnumber = sprintf('%03d',str2double(stimnumber));
-                elseif isnumeric(stimnumber)
-                    stimnumber = sprintf('%03d',stimnumber);
-                end
-                if iscell(out)
-                    out{nn} = sprintf('%s-%s-%s',stimclassname,stimnumber,stimlocation);
+                if is_catch
+                    if iscell(out)
+                        out{nn} = sprintf('???-%s-%s',stimnumber,stimlocation);
+                    else
+                        out = sprintf('???-%s-%s',stimnumber,stimlocation);
+                    end
                 else
-                    out = sprintf('%s-%s-%s',stimclassname,stimnumber,stimlocation);
+                    stimclassname = upper(vcd_info.condition_master.stim_class_name{idx,im_loc});
+                    if strcmp(stimclassname,'GABOR')
+                        stimclassname = regexprep('GABOR','[AO]','');
+                    end
+                    stimnumber = num2str(stimnumber);
+
+                    if ischar(stimnumber)
+                        stimnumber = sprintf('%03d',str2double(stimnumber));
+                    elseif isnumeric(stimnumber)
+                        stimnumber = sprintf('%03d',stimnumber);
+                    end
+                    if iscell(out)
+                        out{nn} = sprintf('%s-%s-%s',stimclassname,stimnumber,stimlocation);
+                    else
+                        out = sprintf('%s-%s-%s',stimclassname,stimnumber,stimlocation);
+                    end
                 end
             end
             
@@ -806,15 +841,17 @@ for ii = 1:2:length(requested_info)
             elseif iscell(info_val)  % if user provides cell
                 stim_nr = cell2mat(info_val);
             end
+                
             if numel(stim_nr)==1
-                out = all_im_stimclassnames{stim_nr};
+                out = all_im_stimclassnames{stim_nr==stim.all_im_nrs};
             else
-                out = all_im_stimclassnames(stim_nr);
+                out = all_im_stimclassnames(ismember(stim_nr,stim.all_im_nrs)); 
             end
             % if needed, transpose to mantain size
             if ~isequal(size(info_val,1) > size(info_val,2),size(out,1) > size(out,2))
                 out = out';
             end
+            
         case 'stimtostimclassnumber'
             % translate stimulus number(s) to stimulus class number(s)
             if isnumeric(info_val) % if user provides singleton or vector
@@ -834,16 +871,28 @@ for ii = 1:2:length(requested_info)
             end
             
             % get stimulus class nr
-            stim_class_nr = all_im_stimclassnumbers(stim_nr);
-            
-            if length(stim_class_nr) == 1
-                out = exp.taskclassnames(exp.crossings(stim_class_nr,:));
-            else
-                out = cell(1,length(stim_class_nr));
-                for nn = 1:length(stim_class_nr)
-                    out{nn} = exp.taskclassnames(exp.crossings(stim_class_nr(nn),:));
+            out = cell(1,length(stim_nr));
+            for nn = 1:length(stim_nr)
+                if ismember(stim_nr(nn),stim.all_core_im_nrs)
+                    
+                    stim_class_nr = all_im_stimclassnumbers(ismember(stim_nr(nn),stim.all_im_nrs));
+                    
+                    if length(stim_class_nr) == 1
+                        out{nn} = exp.taskclassnames(exp.crossings(stim_class_nr,:));
+                    else
+                        tmp_out = cell(1,length(stim_class_nr));
+                        for mm = 1:length(stim_class_nr)
+                            tmp_out{mm} = exp.taskclassnames(exp.crossings(stim_class_nr(mm),:));
+                        end
+                    end
+                    
+                elseif ismember(stim_nr(nn),stim.all_wm_test_im_nrs)
+                    out{nn} = 'wm';
+                elseif ismember(stim_nr(nn),stim.all_objectcatch_im_nrs)
+                    out{nn} = 'pc+';
                 end
-            end            
+            end
+            
         case 'stimtotaskclassnumber' 
             % translate stimulus number(s) to task class number(s)
             if isnumeric(info_val) % if user provides single stim nr
@@ -852,51 +901,121 @@ for ii = 1:2:length(requested_info)
                 stim_nr = cell2mat(info_val);
             end
             
-            % get stimulus class nr
-            out = all_im_stimclassnumbers(stim_nr);
+            out = cell(1,length(stim_nr));
+            for nn = 1:length(stim_nr)
+                % get stimulus class numbers
+                if ismember(stim_nr(nn),stim.all_core_im_nrs)
+                    stim_class_nr = all_im_stimclassnumbers(ismember(stim_nr(nn),stim.all_im_nrs));
+                    out{nn} = find(exp.crossings(stim_class_nr,:));
+                elseif ismember(stim_nr(nn),stim.all_wm_test_im_nrs)
+                    out{nn} = 5; % WM
+                elseif ismember(stim_nr(nn),stim.all_objectcatch_im_nrs)
+                    out{nn} = 4; % PC+
+                end
+            end
+            
+            if length(stim_nr) == 1
+                out = cell2mat(out);
+            end
             
         case 'allwmteststimulusnumbers'       
-            % provide all (non-core) stimulus number(s) of test images used in WM-[stimclass] crossings 
-           if choose_isempty(info_val) % provide all wm test image nrs (1-110), if user doesn't specifiy stimulus class
+
+           % provide all (non-core) stimulus number(s) of test images used in WM-[stimclass] crossings 
+           if choose_isempty(info_val) % provide all wm test image nrs (111-422), if user doesn't specifiy stimulus class
                 out = stim.all_wm_test_im_nrs;
-            else
-                if isnumeric(info_val) % if user provides stim class number
-                    [~,idx] = ismember(info_val,1:length(exp.stimclassnames),'legacy');
-                    stimclassname = exp.stimclassnames(idx);
-                elseif ischar(info_val) % if user provides stim class name 
-                    stimclassname = {info_val};
-                elseif iscell(info_val)  % if user provides multiple stim class names 
-                    stimclassname = info_val;
-                end
-                
-                out = [];
-                for sc = 1:length(stimclassname)
-                    if isfield(stim.(stimclassname{sc}),'unique_im_nrs_wm_test')
-                        out = cat(2, out, stim.(stimclassname{sc}).unique_im_nrs_wm_test);
-                    end
-                end
+           % if user provides stimulus class name ('gbr'), we give them the corresponding wm test images for that stimulus class.
+           elseif numel(info_val)==1
+               out = [];
+               if ischar(info_val) || iscell(info_val) % if user provides one or multiple stim class names
+                   if ischar(info_val)
+                       stimclassname = {info_val}; % convert to cell
+                   else
+                       stimclassname = info_val;
+                   end
+                  
+                   for sc = 1:length(stimclassname)
+                       if isfield(stim.(stimclassname{sc}),'unique_im_nrs_wm_test')
+                           out = cat(2, out, stim.(stimclassname{sc}).unique_im_nrs_wm_test);
+                       end
+                   end
+                   
+               elseif isnumeric(info_val) && info_val <= max(stim.all_core_im_nrs) % if user provides stim number
+                   [~,idx] = ismember(info_val, stim.all_im_nrs,'legacy');
+                   stimclass = all_im_stimclassnumbers(idx);
+                   wmim = reshape(stim.(exp.stimclassnames{stimclass}).unique_im_nrs_wm_test,length(stim.(exp.stimclassnames{stimclass}).delta_from_ref),[]);
+                   [~,idx2] = ismember(info_val, stim.(exp.stimclassnames{stimclass}).unique_im_nrs_core,'legacy');
+                   out = wmim(:,idx2)';
+               else
+                   error('wtf')
+               end
+           
+           % if user provides multiple stim class numbers
+           elseif numel(info_val) > 1
+               out = {};
+               for jj = 1:length(info_val)
+                   % if user provides multiple stim class names in a cell
+                   if iscell(info_val) && ischar(info_val{jj})
+                       stimclassname = info_val{jj};
+                       
+                       for sc = 1:length(stimclassname)
+                           if isfield(stim.(stimclassname{sc}),'unique_im_nrs_wm_test')
+                               out{jj} = stim.(stimclassname{sc}).unique_im_nrs_wm_test;
+                           end
+                       end
+                       
+                   % if user provides multiple stimulus numbers, we will
+                   % provide the corresponding wm-test images
+                   elseif (iscell(info_val) && isnumeric(info_val{jj}) && info_val{jj} <= max(stim.all_core_im_nrs)) || ...
+                       (ismatrix(info_val) && isnumeric(info_val(jj)) && info_val(jj) <= max(stim.all_core_im_nrs))
+                        if iscell(info_val)
+                            stim_nr = info_val{jj};
+                        else
+                            stim_nr = info_val(jj);
+                        end
+                       [~,idx] = ismember(stim_nr, stim.all_im_nrs,'legacy');
+                       stimclass = all_im_stimclassnumbers(idx);
+                       wmim = reshape(stim.(exp.stimclassnames{stimclass}).unique_im_nrs_wm_test,length(stim.(exp.stimclassnames{stimclass}).delta_from_ref),[]);
+                       [~,idx2] = ismember(stim_nr, stim.(exp.stimclassnames{stimclass}).unique_im_nrs_core,'legacy');
+                       out{jj} = wmim(:,idx2)';
+                   end
+               end
            end 
             
             
         case 'allltmteststimulusnumbers'      
-            % provide all (non-core) stimulus number(s) of test images used in LTM-[stimclass] crossings 
-            if isempty(info_val) % provide all wm test image nrs (1-110), if user doesn't specifiy stimulus class
-                out = stim.all_ltm_lure_im_nrs;
-            else
-                if isnumeric(info_val) % if user provides stim class number
-                    [~,idx] = ismember(info_val,1:length(exp.stimclassnames),'legacy');
-                    stimclassname = exp.stimclassnames(idx);
-                elseif ischar(info_val) % if user provides stim class name
-                    stimclassname = {info_val};
-                elseif iscell(info_val)  % if user provides multiple stim class names
-                    stimclassname = info_val(:);
+            % provide all stimulus number(s) used in LTM-[stimclass] crossings 
+            if isempty(info_val) % provide all ltm paired image nrs, if user doesn't specifiy stimulus class
+                out = stim.all_ltm_pairs;
+            elseif ischar(info_val) || (iscell(info_val) && ischar(info_val{:})) % if user provides stimulus class name ('gbr'), we give them the corresponding wm test images for that stimulus class.
+               out = [];
+               % if user provides one or multiple stim class names
+               if ischar(info_val)
+                   stimclassname = {info_val}; % convert to cell
+               else
+                   stimclassname = info_val;
+               end
+               
+               for sc = 1:length(stimclassname)
+                   if isfield(stim.(stimclassname{sc}),'unique_im_nrs_wm_test')
+                       out = cat(1, out, stim.(stimclassname{sc}).ltm_pairs);
+                   end
+               end
+               
+            elseif all(isnumeric(info_val)) && all(info_val < length(exp.stimclassnames)) % if user provides on or more stimclass numbers
+                out = [];
+                for sc = info_val
+                   if isfield(stim.(exp.stimclassnames{sc}),'unique_im_nrs_wm_test')
+                       out = cat(1, out, stim.(exp.stimclassnames{sc}).ltm_pairs);
+                   end
                 end
                 
-                out = [];
-                for sc = 1:length(stimclassname)
-                    if isfield(stim.(stimclassname{sc}), 'unique_im_nrs_ltm_lures')
-                        out = cat(2, out, stim.(stimclassname{sc}).unique_im_nrs_ltm_lures);
-                    end
+            else % if user provides on or more special core stim numbers..
+                if ~all(ismember(info_val, stim.all_specialcore_im_nrs))
+                    error('[%s]: One or more stimulus numbers are not part of the special core stimuli',mfilename);
+                else
+                    % find values, get paired image
+                    [~,idx] = ismember(info_val, stim.all_ltm_pairs);
+                    out = stim.all_ltm_pairs(idx,:);
                 end
             end
 
@@ -908,171 +1027,118 @@ for ii = 1:2:length(requested_info)
                 stim_nr = info_val{:};
             end
             
+            % Get all condition names and stim properties
+            all_conditions = vcd_generateGeneralConditionTable;
+            
             % prepare output
             if length(stim_nr) > 1
-                out = [];
+                output = cell(length(stim_nr),1);
             else
-                out = [];
+                output = [];
             end
             
+            % for each stim number.. 
             for nn = 1:length(stim_nr)
-                % preallocate stim_info struct for each stimulus nr
-                stim_info = struct('condition_nr',[], 'condition_name',[],...
-                    'stim_class', [], 'stim_class_name', [], 'task_class', [], ...
-                    'task_class_name', [], 'crossing_nr', [], 'crossing_name', [], ...
-                    'stim_nr', [], 'stim_loc', [], 'stim_loc_name', [],'is_objectcatch', [], ...
-                    'orient_dir', [], 'contrast', [], 'gbr_phase', [], ...
-                    'rdk_coherence', [], 'super_cat', [], 'super_cat_name', [], ...
-                    'basic_cat', [], 'basic_cat_name', [], 'sub_cat', [], ...
-                    'sub_cat_name', [], 'affordance_cat', [], 'affordance_name', [], ...
-                    'is_special_core', [],'is_lure', []);
                 
-                % if we deal with a core stimulus
-                if ismember(stim_nr(nn), stim.all_core_im_nrs,'legacy')
-                    % find unique stim number for left core image 
-                    [~,idx] = ismember(stim_nr(nn),vcd_info.condition_master.stim_nr_left,'legacy');
-                    if isempty(idx) || idx == 0 % if we can't find it, we assume this is a stimulus on the right
-                        [~,idx] = ismember(stim_nr(nn), vcd_info.condition_master.stim_nr_right,'legacy');
-                        im_loc = 2; % right stim
-                        stim_info.stim_nr = vcd_info.condition_master.stim_nr_right(idx);
-                        
-                        assert(isequal(stim_nr(nn),vcd_info.condition_master.stim_nr_right(idx)))
-                        assert(~isempty(regexp(vcd_info.condition_master.condition_name{idx,2},'\w+-R-\w+')))
+                [~,idx] = ismember(all_conditions.stim_nr,stim_nr(nn));
+                stim_info = all_conditions(idx==1,:);
+                
+                % If this is a core or objectcatch stimulus number, or if we deal with a general catch trial
+                if sum(idx)~=0
+                    assert(ismember(stim_nr(nn), [stim.all_core_im_nrs,stim.all_objectcatch_im_nrs]))
+                    if stim_info.stim_loc == 1
+                        assert(~isempty(regexp(stim_info.condition_name,'\w+-[LX]-\w+', 'ONCE')))
+                        stim_info.stim_loc_name = repmat({'left'}, size(stim_info,1),1);
+                    elseif stim_info.stim_loc == 2
+                        assert(~isempty(regexp(stim_info.condition_name,'\w+-[RX]-\w+', 'ONCE')))
+                        stim_info.stim_loc_name = repmat({'right'}, size(stim_info,1),1);
+                    elseif stim_info.stim_loc == 3
+                        assert( ~isempty(regexp(stim_info.condition_name,'\w+-[CX]-\w+', 'ONCE')))
+                        stim_info.stim_loc_name = repmat({'center'}, size(stim_info,1),1);
                     else
-                        im_loc = 1; % left/central stim
-                        stim_info.stim_nr = vcd_info.condition_master.stim_nr_left(idx);
-                        
-                        assert(isequal(stim_nr(nn),vcd_info.condition_master.stim_nr_left(idx)))
-                        assert(~isempty(regexp(vcd_info.condition_master.condition_name{idx,1},'\w+-[LC]-\w+')))
+                        error('[%s]: Stimulus location doesn''t match condition_name',mfilename)
                     end
+
                 % if we deal with a test image (i.e., wm test, or ltm lure)
                 elseif ismember(stim_nr(nn), stim.all_test_im_nrs)
+                    stim_info = all_conditions([],:);
+                    stim_info.stim_loc_name    = {};
+                    stim_info.stim2_nr         = zeros(0);
+                    stim_info.stim2_delta      = zeros(0);
+                    stim_info.stim2_orient_dir = zeros(0);
                     % find unique stim number for left test image 
                     [~,idx] = ismember(stim_nr(nn),vcd_info.condition_master.stim2_im_nr(:,1),'legacy');
                     if isempty(idx) || idx == 0 % if we can't find it, we assume this is a test stimulus on the right
                         [~,idx] = ismember(stim_nr(nn), vcd_info.condition_master.stim2_im_nr(:,2),'legacy');
-                        im_loc = 2; % right stim
-                        stim_info.stim_nr = vcd_info.condition_master.stim2_im_nr(idx,2);
+                        if length(idx)>1
+                            idx = idx(1);
+                        end
+                        stim_info.condition_nr(1)     = vcd_info.condition_master.condition_nr(idx,2);
+                        stim_info.condition_name(1)   = vcd_info.condition_master.condition_name(idx,2);
+                        stim_info.stim_class(1)       = vcd_info.condition_master.stim_class(idx);
+                        stim_info.task_class(1)       = vcd_info.condition_master.task_class(idx);
+                        stim_info.task_class_name(1)  = vcd_info.condition_master.task_class_name(idx);
+                        stim_info.crossing_nr(1)      = vcd_info.condition_master.crossing_nr(idx);
+                        stim_info.crossing_name(1)    = vcd_info.condition_master.crossing_name(idx);
+                        stim_info.is_objectcatch(1)   = vcd_info.condition_master.is_objectcatch(idx,2);
+                        stim_info.trial_type(1)       = vcd_info.condition_master.trial_type(idx);
+                        stim_info.stim2_nr(1)         = vcd_info.condition_master.stim2_im_nr(idx,2);
+                        stim_info.stim2_delta(1)      = vcd_info.condition_master.stim2_delta(idx,2);
+                        stim_info.stim2_orient_dir(1) = vcd_info.condition_master.stim2_orient_dir(idx,2);
                         
+                        stim_info.stim_loc            = 2; % right stim
+                        stim_info.stim_loc_name       = 'right';
+ 
                         assert(isequal(stim_nr(nn),vcd_info.condition_master.stim2_im_nr(idx,2)))
-                        assert(~isempty(regexp(vcd_info.condition_master.condition_name{idx,2},'\w+-R-\w+')))
+                        stim_info.stim2_nr            = vcd_info.condition_master.stim2_im_nr(idx,2);
+                        stim_info.stim2_delta         = vcd_info.condition_master.stim2_delta(idx,2);
+                        stim_info.stim2_orient_dir    = vcd_info.condition_master.stim2_orient_dir(idx,2);
+                        assert(~isempty(regexp(vcd_info.condition_master.condition_name{idx,2},'\w+-R-\w+', 'ONCE')))
+
                     else
-                        im_loc = 1; % left stim
+                        if length(idx)>1
+                            idx = idx(1);
+                        end
                         assert(isequal(stim_nr(nn),vcd_info.condition_master.stim2_im_nr(idx,1)))
-                        stim_info.stim_nr = vcd_info.condition_master.stim2_im_nr(idx,1);
-                        assert(~isempty(regexp(vcd_info.condition_master.condition_name{idx,1},'\w+-[LC]-\w+')))
-                    end
-                % if we deal with an object catch image    
-                elseif ismember(stim_nr(nn),stim.all_objectcatch_im_nrs)
-                    % find unique stim number for test image
-                    [~,idx] = ismember(stim_nr(nn),vcd_info.condition_master.stim2_im_nr(:,1),'legacy');
-                    if isempty(idx) || idx == 0 % if we can't find it, we assume this is an object catch stimulus on the right
-                        [~,idx] = ismember(stim_nr(nn), vcd_info.condition_master.stim2_im_nr(:,2),'legacy');
-                        im_loc = 2; % right stim
-                        stim_info.stim_nr = vcd_info.condition_master.stim_nr_right(idx);
+                        stim_info.condition_nr(1)     = vcd_info.condition_master.condition_nr(idx,1);
+                        stim_info.condition_name(1)   = vcd_info.condition_master.condition_name(idx,1);
+                        stim_info.stim_class(1)       = vcd_info.condition_master.stim_class(idx);
+                        stim_info.task_class(1)       = vcd_info.condition_master.task_class(idx);
+                        stim_info.task_class_name(1)  = vcd_info.condition_master.task_class_name(idx);
+                        stim_info.crossing_nr(1)      = vcd_info.condition_master.crossing_nr(idx);
+                        stim_info.crossing_name(1)    = vcd_info.condition_master.crossing_name(idx);
+                        stim_info.is_objectcatch(1)   = vcd_info.condition_master.is_objectcatch(idx,1);
+                        stim_info.trial_type(1)       = vcd_info.condition_master.trial_type(idx);
+                        stim_info.stim2_nr(1)         = vcd_info.condition_master.stim2_im_nr(idx,1);
+                        stim_info.stim2_delta(1)      = vcd_info.condition_master.stim2_delta(idx,1);
+                        stim_info.stim2_orient_dir(1) = vcd_info.condition_master.stim2_orient_dir(idx,1);
                         
-                        assert(isequal(stim_nr(nn),vcd_info.condition_master.stim_nr_right(idx)))
-                        assert(~isempty(regexp(vcd_info.condition_master.condition_name{idx,2},'\w+-R-\w+')))
-                    else
-                        im_loc = 1; % left stim
-                        stim_info.stim_nr = vcd_info.condition_master.stim_nr_left(idx);
-                        
-                        assert(isequal(stim_nr(nn),vcd_info.condition_master.stim_nr_left(idx)))
-                        assert(~isempty(regexp(vcd_info.condition_master.condition_name{idx,1},'\w+-[LC]-\w+')))
+                        if ~isempty(regexp(vcd_info.condition_master.condition_name{idx,1},'\w+-L-\w+', 'ONCE'))
+                            stim_info.stim_class_name  = {vcd_info.condition_master.stim_class_name(idx,1), NaN};
+                            stim_info.stim_loc         = 1; % left stim
+                            stim_info.stim_loc_name    = 'left';
+                        elseif ~isempty(regexp(vcd_info.condition_master.condition_name{idx,1},'\w+-C-\w+', 'ONCE'))
+                            stim_info.stim_class_name  = {vcd_info.condition_master.stim_class_name(idx,1), NaN};
+                            stim_info.stim_loc         = 3; % center ns stim
+                            stim_info.stim_loc_name    = 'center';
+                        elseif ~isempty(regexp(vcd_info.condition_master.condition_name{idx,1},'\w+-X-\w+', 'ONCE'))
+                            stim_info.stim_loc         = NaN; % catch 
+                            stim_info.stim_loc_name    = 'X';
+                        else
+                            error('[%s]: Not sure what type of stimulus this is..',mfilename);
+                        end
                     end
                 else
                     error('[%s]: Not sure what type of image this is..',mfilename);
                 end
                 
-                % If stimulus number exists in condition_master..
-                if idx~=0
-                    % get stim info
-                    tmp_info = vcd_info.condition_master(idx,:);
-                    
-                    % add stim loc
-                    
-                    % Check if we deal with a NS..
-                    if any(ismember(stim_info.stim_nr,[stim.ns.unique_im_nrs_core, ...
-                                stim.ns.unique_im_nrs_wm_test,stim.ns.unique_im_nrs_novel_ltm_lures])) ...
-                                || (~isempty(stim_info.stim_class) && stim_info.stim_class == 5)
-                        stim_info.stim_loc = 3;
-                        stim_info.stim_loc_name = 'center';
-                        assert(isnan(tmp_info.condition_nr(2)));
-                    else
-                        stim_info.stim_loc = im_loc;
-                        stim_info.stim_loc_name = choose(im_loc==1,'left','right');
-                    end
-                    
-                    % loop over fieldnames over stim info that we haven't
-                    % filled yet..
-                    fn = fieldnames(stim_info);
-                    fn = fn(~ismember(fn,{'stim_nr','stim_loc','stim_loc_name',...
-                        'condition_nr','task_class_name','crossing_name'}));
-                    for ff = 1:length(fn)
-                        if strcmp(fn{ff},'condition_name')
-                            tmp_condname0 = tmp_info.(fn{ff});
-                            if ismember(stim_info.stim_loc,[1,2])
-                                tmp_condname1 = strsplit(tmp_condname0{stim_info.stim_loc},'-');
-                            elseif stim_info.stim_loc==3
-                                tmp_condname1 = strsplit(tmp_condname0{1},'-');
-                            end
-                            tmp_condname2 = [tmp_condname1{1} '-'  tmp_condname1{2} '-' tmp_condname1{3}];
-                            tmp_idx = ~cellfun(@isempty, regexp(all_condition_names,[tmp_condname2 '\w*']));
-                            stim_info.(fn{ff}) = cat(2,all_condition_names(tmp_idx));
-                            stim_info.condition_nr = vcd_conditionName2Number(stim_info.(fn{ff}));
-                        elseif strcmp(fn{ff},'task_class')
-                            % check for mixed stim class 
-                            if isempty(stim_info.stim_class) % if we haven't defined this field yet
-                                if tmp_info.stim_class == 99
-                                    stim_idx = find(ismember(exp.stimclassnames,tmp_info.stim_class_name(stim_info.stim_loc)));   
-                                else
-                                    stim_idx = tmp_info.stim_class;
-                                end
-                            else % we use it and assume it is correct
-                                if stim_info.stim_class == 99
-                                    stim_idx = find(ismember(exp.stimclassnames,stim_info.stim_class_name));   
-                                else
-                                    stim_idx = stim_info.stim_class;
-                                end
-                            end
-                            stim_info.task_class = find(exp.crossings(stim_idx,:));
-                            stim_info.task_class_name = exp.taskclassnames(exp.crossings(stim_idx,:));
-                            
-                            % check if stim is not a special core, then we
-                            % remove LTM/IMG crossings
-                            if ~ismember(stim_info.stim_nr, stim.all_specialcore_im_nrs)
-                                if any(ismember(stim_info.task_class,[6,7]))
-                                    stim_info.task_class(ismember(stim_info.task_class,[6,7])) = [];
-                                    stim_info.task_class_name(ismember(stim_info.task_class,[6,7])) = [];
-                                end
-                            end
-                        elseif strcmp(fn{ff},'stim_class')
-                            if tmp_info.stim_class == 99
-                                stim_idx = find(ismember(exp.stimclassnames,tmp_info.stim_class_name(stim_info.stim_loc)));   
-                            else
-                                stim_idx = tmp_info.stim_class;
-                            end
-                            stim_info.stim_class = stim_idx;
-                            stim_info.stim_class_name = exp.stimclassnames(stim_idx);
-  
-                        elseif strcmp(fn{ff},'crossing_nr')
-                            stim_info.crossing_nr = find(~cellfun(@isempty, regexp(exp.crossingnames,[stim_info.stim_class_name{1} '\w*'])));
-                            stim_info.crossing_name = exp.crossingnames(stim_info.crossing_nr);
-                        else
-                            if size(tmp_info.(fn{ff}),2) > 1
-                                stim_info.(fn{ff}) = tmp_info.(fn{ff})(im_loc);
-                            else
-                                stim_info.(fn{ff}) = tmp_info.(fn{ff});
-                            end
-                        end
-                    end
-                    
-                    if length(stim_nr) > 1
-                        out = [out,stim_info];
-                    else
-                        out = stim_info;
-                    end
+                % If stimulus number exists in condition_master.. 
+                if length(stim_nr) > 1
+                    out{nn} = stim_info;
+                else
+                    out = stim_info;
                 end
+                
             end
             
         case 'conditionnumbertoname'
@@ -1086,16 +1152,24 @@ for ii = 1:2:length(requested_info)
                     cond_nr = info_val{:};
                 end
             end
-           
-            out = vcd_conditionNumber2Name(cond_nr);
-            
+            if isnan(info_val)
+                % ignore
+                out = NaN;
+            else
+                out = vcd_conditionNumber2Name(cond_nr);
+            end
         case 'conditionnametonumber'
             if ischar(info_val)
                 info_val = {info_val};
             end 
-            
-            out = vcd_conditionName2Number(info_val);
-            
+            omit_me = cell2mat(cellfun(@(x) isequalwithequalnans(x,NaN), info_val, 'UniformOutput', false));
+            if sum(omit_me)>0
+                out = vcd_conditionName2Number(info_val(~omit_me));
+                % ignore
+                out(omit_me) = NaN;
+            else
+                out = vcd_conditionName2Number(info_val);
+            end
     end % end of switch/case statement
     
     % Check outputs
