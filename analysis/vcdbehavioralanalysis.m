@@ -737,7 +737,8 @@ while 1
         else
           assert(length(temp1)==1);
           results.trialinfo.stim1onset_start(rii) = a1.run_table.event_start(iitemp(temp1));
-          results.trialinfo.trial_nr(rii) = temp1;  % This should be an integer between 1-8
+          results.trialinfo.trial_nr(rii) = temp1;
+          assert(temp1 >= 1 && temp1 <= 8);  % This should be an integer between 1-8
         end
       else
         results.trialinfo.stim1onset_start(rii)   = NaN;
